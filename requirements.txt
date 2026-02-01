@@ -4,5 +4,4 @@ cohere
 prometheus_client
 python-dotenv
 typer
-
-
+redis>=4.5.0

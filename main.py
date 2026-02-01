@@ -1,21 +1,19 @@
 import time
+import typer
 from app.builder import build_search_plan
 from app.metrics_server import launch_metrics_server
 from app.logger import logger
-from app.cohere_extractor import extract_dataset_from_text
 from app.config import DEFAULT_LOCATION
 
+app = typer.Typer()
 
-
-
-
-if __name__ == "__main__":
+@app.command()
+def main(prompt: str = typer.Argument(..., help="The research prompt to execute")):
     launch_metrics_server(port=8001)  # Exposes Prometheus metrics on the /metrics dir
 
     print(f"[INFO] Default location set to {DEFAULT_LOCATION}")
 
-    prompt = "Analyze housing affordability in Toronto for the last year"
-    logger.info("🚀 Starting Fisor Builder")
+    logger.info(f"🚀 Starting Fisor Builder with prompt: {prompt}")
 
     start = time.time()
     plan = build_search_plan(prompt, location=DEFAULT_LOCATION)
@@ -42,3 +40,6 @@ if __name__ == "__main__":
 
         print(f"\n Confidence: {insight.confidence_score:.2f} | Flagged: {insight.flagged}")
         print(f" Reasoning: {insight.reasoning}")
+
+if __name__ == "__main__":
+    app()
